@@ -1,5 +1,9 @@
 # FlowForge AI
 
+> **Live demo:** [flowforge-ai-qvew.onrender.com](https://flowforge-ai-qvew.onrender.com) · **Repository:** [OlehDatsyk/flowforge-ai-workflow-builder](https://github.com/OlehDatsyk/flowforge-ai-workflow-builder)
+>
+> Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
+
 An AI-assisted workflow automation platform. Describe a task in plain English or build it on a visual canvas, then run it on a real backend execution engine and inspect every step.
 
 ![Workflow editor showing a failed run](docs/screenshots/editor-failed-node.png)
