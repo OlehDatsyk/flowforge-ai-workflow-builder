@@ -76,10 +76,7 @@ def test_version_snapshots_and_projection(api):
         assert {r.node_type for r in rows} == {"trigger.manual", "logic.delay"}
 
 
-def test_single_node_test_simulates_unless_confirmed(api, monkeypatch):
-    import socket
-
-    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+def test_single_node_test_simulates_unless_confirmed(api, public_dns):
     d = definition([MANUAL, node("db", "integration.database", {"operation": "insert", "collection": "node_test", "data": "{{ input }}"})], [edge("start", "db")])
     wf = api.post("/api/workflows", json={"name": "T", "definition": d}).json()
     result = api.post(f"/api/workflows/{wf['id']}/nodes/db/test", json={"input": {"x": 1}}).json()

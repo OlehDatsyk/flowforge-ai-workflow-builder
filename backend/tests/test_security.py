@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import socket
 import time
 
 import httpx
@@ -74,16 +73,14 @@ def test_is_forbidden_ip_nat64():
     assert is_forbidden_ip("64:ff9b::7f00:1") is not None
 
 
-def test_redirect_to_internal_is_blocked(monkeypatch):
-    monkeypatch.setattr(socket, "getaddrinfo", _resolver_to("93.184.216.34"))
+def test_redirect_to_internal_is_blocked(public_dns):
     transport = httpx.MockTransport(lambda _r: httpx.Response(302, headers={"location": "http://169.254.169.254/latest"}))
     with pytest.raises(NodeError) as err:
         safe_request("GET", "https://example.org/", transport=transport)
     assert err.value.error_type == "security"
 
 
-def test_connection_is_pinned_to_validated_ip(monkeypatch):
-    monkeypatch.setattr(socket, "getaddrinfo", _resolver_to("93.184.216.34"))
+def test_connection_is_pinned_to_validated_ip(public_dns):
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -96,8 +93,7 @@ def test_connection_is_pinned_to_validated_ip(monkeypatch):
     assert seen == {"host": "93.184.216.34", "header": "example.org", "sni": "example.org"}
 
 
-def test_credentials_are_not_forwarded_across_hosts(monkeypatch):
-    monkeypatch.setattr(socket, "getaddrinfo", _resolver_to("93.184.216.34"))
+def test_credentials_are_not_forwarded_across_hosts(public_dns):
     requests = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -110,8 +106,7 @@ def test_credentials_are_not_forwarded_across_hosts(monkeypatch):
     assert requests == ["Bearer abc", None]
 
 
-def test_response_size_limit(monkeypatch):
-    monkeypatch.setattr(socket, "getaddrinfo", _resolver_to("93.184.216.34"))
+def test_response_size_limit(public_dns):
     transport = httpx.MockTransport(lambda _r: httpx.Response(200, content=b"x" * 6_000_000))
     with pytest.raises(NodeError) as err:
         safe_request("GET", "https://example.org/", transport=transport)
@@ -149,8 +144,7 @@ def test_credentials_encrypted_masked_never_returned(api):
     assert api.get("/api/credentials").json() == []
 
 
-def test_credential_value_is_scrubbed_from_execution_logs(api, monkeypatch):
-    monkeypatch.setattr(socket, "getaddrinfo", _resolver_to("93.184.216.34"))
+def test_credential_value_is_scrubbed_from_execution_logs(api, public_dns):
     secret = "s3cr3t-value-123456"
     cred = _cred(api, secret=secret)
     seen = {}
