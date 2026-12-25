@@ -172,3 +172,7 @@ Nothing external is required. Optional:
 ## Project documents
 
 [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [API_DOCUMENTATION.md](API_DOCUMENTATION.md) · [INSTRUCTION.md](INSTRUCTION.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Oleh Datsyk.
