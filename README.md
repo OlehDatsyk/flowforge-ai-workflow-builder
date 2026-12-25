@@ -116,6 +116,8 @@ cd frontend && npx playwright test
 
 Use `TEST_DATABASE_URL` to point backend tests at a throwaway PostgreSQL database. **They drop all tables in it.**
 
+GitHub Actions runs the backend tests on SQLite and PostgreSQL 16, `alembic check`, both audits, the frontend unit tests and build, and a Docker build on every push to `main` and every pull request. The browser journeys still run locally.
+
 ### Latest results
 
 | Check | Result |
