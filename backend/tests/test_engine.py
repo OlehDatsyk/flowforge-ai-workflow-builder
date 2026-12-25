@@ -118,14 +118,7 @@ def test_continue_and_error_branch_policies(api):
     assert statuses(ex2)["ok"] == "completed"
 
 
-def _public_dns(monkeypatch):
-    import socket
-
-    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
-
-
-def test_http_retries_safe_get_but_not_post(api, monkeypatch):
-    _public_dns(monkeypatch)
+def test_http_retries_safe_get_but_not_post(api, public_dns):
     calls = {"n": 0}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -153,8 +146,7 @@ def test_http_retries_safe_get_but_not_post(api, monkeypatch):
     assert calls["n"] == 3
 
 
-def test_test_mode_simulates_side_effects(api, monkeypatch):
-    _public_dns(monkeypatch)
+def test_test_mode_simulates_side_effects(api, public_dns):
     calls = {"n": 0}
 
     def handler(_request):

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import os
+import socket
 import tempfile
 from pathlib import Path
 
@@ -19,6 +20,7 @@ os.environ["WEBHOOK_RATE_PER_MINUTE"] = "1000"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy.engine import make_url  # noqa: E402
 
 from app.database import Base, engine  # noqa: E402
 from app.engine.executor import execute  # noqa: E402
@@ -38,6 +40,26 @@ def _schema():
 @pytest.fixture(autouse=True)
 def _clear_limits():
     rate_limiter.reset()
+
+
+_real_getaddrinfo = socket.getaddrinfo
+_DB_HOST = make_url(os.environ["DATABASE_URL"]).host  # None for SQLite
+
+
+@pytest.fixture()
+def public_dns(monkeypatch):
+    """Resolve every hostname to a public address, so the SSRF guard lets requests through.
+
+    The test database's own host still resolves for real: PostgreSQL connections look it up
+    through the same socket.getaddrinfo, and a blanket fake sent them to the public address.
+    """
+
+    def fake(host, *args, **kwargs):
+        if _DB_HOST and host == _DB_HOST:
+            return _real_getaddrinfo(host, *args, **kwargs)
+        return [(2, 1, 6, "", ("93.184.216.34", 443))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake)
 
 
 class Api:
